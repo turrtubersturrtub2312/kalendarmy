@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalendar Mirip Google</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif, Arial;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #3c4043;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header Kalendar */
+        header {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #dadce0;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 400;
+            margin-right: 30px;
+            color: #1a73e8;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        button {
+            background: none;
+            border: 1px solid #dadce0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #3c4043;
+        }
+
+        button:hover {
+            background-color: #f1f3f4;
+        }
+
+        .nav-arrow {
+            padding: 6px 10px;
+            font-weight: bold;
+        }
+
+        #month-year-display {
+            font-size: 20px;
+            font-weight: 400;
+            margin-left: 20px;
+        }
+
+        /* Kontainer Utama Kalendar */
+        .calendar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+        }
+
+        /* Grid untuk Hari (Isnin - Ahad) */
+        .weekdays-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 11px;
+            font-weight: 500;
+            color: #70757a;
+            padding-bottom: 10px;
+        }
+
+        /* Grid untuk Tarikh */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-auto-rows: minmax(100px, 1fr);
+            flex: 1;
+            border-top: 1px solid #dadce0;
+            border-left: 1px solid #dadce0;
+        }
+
+        /* Kotak Hari/Tarikh */
+        .day-cell {
+            border-right: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .day-number {
+            font-size: 12px;
+            font-weight: 500;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 4px;
+        }
+
+        /* Hari bulan sebelum/selepas */
+        .other-month {
+            color: #c0c0c0;
+        }
+
+        /* Hari ini (Today) - Bulatan Biru ala Google */
+        .today .day-number {
+            background-color: #1a73e8;
+            color: white;
+        }
+    </style>
+
+
+
+    <header>
+        <div class="logo">KalendarMy</div>
+        <div class="nav-buttons">
+            <button id="btn-today">Hari Ini</button>
+            <button id="btn-prev" class="nav-arrow">&lt;</button>
+            <button id="btn-next" class="nav-arrow">&gt;</button>
+        </div>
+        <h2 id="month-year-display">Januari 2026</h2>
+    </header>
+
+    <div class="calendar-container">
+        <div class="weekdays-grid">
+            <div>AHAD</div>
+            <div>ISNIN</div>
+            <div>SELASA</div>
+            <div>RABU</div>
+            <div>KHAMIS</div>
+            <div>JUMAAT</div>
+            <div>SABTU</div>
+        </div>
+        
+        <div class="days-grid" id="days-container"></div>
+    </div>
+
+    <script>
+        const monthYearDisplay = document.getElementById('month-year-display');
+        const daysContainer = document.getElementById('days-container');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const btnToday = document.getElementById('btn-today');
+
+        // Nama-nama bulan dalam Bahasa Melayu
+        const months = [
+            "Januari", "Februari", "Mac", "April", "Mei", "Jun", 
+            "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+        ];
+
+        // Ambil tarikh hari ini sebagai rujukan utama
+        let currentDate = new Date();
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Set nama bulan dan tahun di header
+            monthYearDisplay.innerText = `${months[month]} ${year}`;
+
+            // Kosongkan grid sebelum jana yang baru
+            daysContainer.innerHTML = '';
+
+            // Dapatkan hari pertama bagi bulan tersebut (0 = Ahad, 1 = Isnin, dll)
+            const firstDayIndex = new Date(year, month, 1).getDay();
+
+            // Dapatkan jumlah hari dalam bulan semasa
+            const totalDays = new Date(year, month + 1, 0).getDate();
+
+            // Dapatkan jumlah hari dalam bulan sebelumnya
+            const prevTotalDays = new Date(year, month, 0).getDate();
+
+            // 1. Jana tarikh akhir bulan lepas untuk penuhkan slot kosong di awal grid
+            for (let i = firstDayIndex; i > 0; i--) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('day-cell', 'other-month');
+                
+                const dayNum = document.createElement('span');
+                dayNum.classList.add('day-number');
+                dayNum.innerText = prevTotalDays - i + 1;
+                
+                dayDiv.appendChild(dayNum);
+                daysContainer.appendChild(dayDiv);
+            }
+
+            // 2. Jana tarikh untuk bulan semasa
+            const today = new Date();
+            for (let day = 1; day <= totalDays; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('day-cell');
+
+                const dayNum = document.createElement('span');
+                dayNum.classList.add('day-number');
+                dayNum.innerText = day;
+
+                // Tandakan "hari ini" dengan bulatan biru jika tahun, bulan & tarikh sama
+                if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    dayDiv.classList.add('today');
+                }
+
+                dayDiv.appendChild(dayNum);
+                daysContainer.appendChild(dayDiv);
+            }
+
+            // 3. Jana tarikh awal bulan depan untuk penuhkan baki slot kosong di akhir grid
+            const totalCellsUsed = firstDayIndex + totalDays;
+            const remainingCells = 42 - totalCellsUsed; // 42 kotak (6 baris x 7 hari) untuk grid yang konsisten
+
+            for (let i = 1; i <= remainingCells; i++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('day-cell', 'other-month');
+
+                const dayNum = document.createElement('span');
+                dayNum.classList.add('day-number');
+                dayNum.innerText = i;
+
+                dayDiv.appendChild(dayNum);
+                daysContainer.appendChild(dayDiv);
+            }
+        }
+
+        // Event Listeners untuk butang navigasi
+        btnPrev.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        btnNext.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        btnToday.addEventListener('click', () => {
+            currentDate = new Date(); // Reset balik ke tarikh hari ini
+            renderCalendar();
+        });
+
+        // Jalankan fungsi buat kali pertama apabila fail dibuka
+        renderCalendar();
+    </script>
+
+<script src="./script.js"></script></body></html>
